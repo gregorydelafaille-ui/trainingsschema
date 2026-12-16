@@ -1,7 +1,17 @@
 # Mijn trainingsschema
 
-Een fitnessapp voor de gsm die een krachttrainingsschema voor de sportschool
-opstelt en het na elke training bijstuurt op basis van wat je echt gehaald hebt.
+Een fitnessapp voor de gsm met een beginnersschema voor **buik, benen en billen**
+in de sportschool. Het schema stuurt zichzelf na elke training bij op basis van
+wat je echt gehaald hebt.
+
+- 2, 3 of 4 trainingen per week (A, B, C, D), elk met de nadruk op billen en
+  benen, afgewisseld met buik en een beetje bovenlichaam.
+- Alleen toestellen, kabels, dumbbells en oefeningen die geschikt zijn voor beginners,
+  met stap-voor-stap uitleg. Toestel bezet? Kies een andere oefening voor dezelfde spieren.
+- Bij elke oefening een foto van het toestel. Neem die zelf in je club via
+  *Foto nemen*; de foto blijft op je gsm.
+- Vooruitgang: "sterker sinds je begon" per oefening, records, mijlpalen,
+  grafieken en lichaamsmetingen (taille, heupen, bovenbeen, gewicht).
 
 Alles zit in `index.html`. Er is geen server en geen account: je trainingen
 worden alleen in de browser van je gsm bewaard (localStorage).
@@ -25,9 +35,10 @@ browsergegevens of verander je van gsm, dan zet je hem terug via
 | `manifest.webmanifest` | Naam en icoon voor op het beginscherm |
 | `sw.js` | Bewaart de app zodat hij offline werkt |
 | `icon-192.png`, `icon-512.png` | App-icoon |
+| `img/<oefening>.jpg` | Standaardfoto per oefening (nog leeg; zet de naam ook in `IMGS` in `index.html`) |
 
 Pas je `index.html` aan? Verhoog dan ook `C='schema-v1'` in `sw.js`
-(bv. naar `schema-v2`), zodat je gsm de nieuwe versie ophaalt.
+(bv. naar `schema-v3`), zodat je gsm de nieuwe versie ophaalt.
 
 ## Hoe het schema zich aanpast
 
@@ -35,9 +46,9 @@ Pas je `index.html` aan? Verhoog dan ook `C='schema-v1'` in `sw.js`
 - Haal je binnen het bereik? Zelfde gewicht, één herhaling meer als doel.
 - Twee keer de onderkant niet gehaald, of duidelijk te zwaar: 10 % lichter.
 - Drie trainingen geen vooruitgang op een oefening: 10 % terug en opnieuw opbouwen.
-- Vaak slecht gevoel na trainingen: een set minder per oefening. Drie keer op rij: herstelweek.
+- Vaak slecht gevoel na trainingen: een set minder per oefening. Drie keer op rij: rustige week.
 - Goed gevoel en vooruitgang: een set extra op de basisoefeningen.
-- Elke 5 weken een herstelweek. Meer dan 2 weken niet getraind: 10 % lichter herstarten.
-- Bij vetverlies en conditie: cardio na de krachttraining, die geleidelijk langer wordt.
+- Elke 5 weken een rustige week. Meer dan 2 weken niet getraind: 10 % lichter herstarten.
+- Bij afvallen: cardio na de oefeningen, die geleidelijk langer wordt.
 
 Dit is algemene trainingsinformatie, geen medisch advies.
