@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mijn trainingsschema</title>
+<meta name="claude:search" content="Een fitnessapp voor de gsm die een krachttrainingsschema voor de sportschool opstelt en het na elke training bijstuurt. Je kiest je doel, niveau en aantal dagen, noteert per set je gewicht en herhalingen, en het schema verhoogt gewichten, voegt sets toe of plant een herstelweek. Donkere kopband met oranjerode accenten, rusttimer, voortgangsgrafieken per oefening. Ook bekend als trainingslogboek, workout tracker of progressief trainingsplan.">
+<meta name="theme-color" content="#17191e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Schema">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ee,#0d0e11);--card:light-dark(#ffffff,#181a1f);--ink:light-dark(#15171b,#f0efec);--mute:light-dark(#5b5f67,#a3a7ae);--line:light-dark(#e2e0db,#2c2f36);--band:#17191e;--acc:#ff4b2b;--acc-ink:light-dark(#c9351a,#ff7a5f);--soft:light-dark(#fff0eb,#2b1914);--ok:light-dark(#178a4c,#3cc47c);--okbg:light-dark(#e6f5ec,#13281c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0;letter-spacing:.005em}
+h1{font-size:clamp(38px,11vw,52px)}
+h2{font-size:28px;margin:28px 0 12px}
+h3{font-size:22px}
+p{margin:0 0 10px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{background:var(--band);color:#f4f3f0;padding:calc(env(safe-area-inset-top,0px) + 22px) max(16px,env(safe-area-inset-right,0px)) 26px max(16px,env(safe-area-inset-left,0px))}
+.band .mute{color:#b5b8be}
+.in{max-width:720px;margin:0 auto}
+.sec{padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.kick{font-size:15px;font-weight:600;margin-bottom:6px;color:#ff8a72}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:1px solid #3a3d45;border-radius:999px;padding:4px 12px;font-size:14px;color:#dfe0e3}
+.chip.hot{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;border:0;background:var(--acc);color:#fff;font-weight:600;font-size:17px}
+.btn.wide{width:100%}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.band .btn.ghost{color:#f4f3f0;border-color:#3a3d45}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.45}
+.link{background:none;border:0;padding:10px 0;color:var(--acc-ink);font-weight:600;min-height:44px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.list{list-style:none;margin:0;padding:0}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ex:last-child{border-bottom:0}
+.ex b{font-weight:600}
+.ex .w{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;text-align:right;line-height:1.1}
+.ex .note{grid-column:1/-1;font-size:14px;color:var(--mute)}
+.up{color:var(--ok);font-weight:600}
+.down{color:var(--acc-ink);font-weight:600}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--acc-ink);vertical-align:2px}
+/* training */
+.tc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
+.tc.done{border-color:var(--ok)}
+.tc header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.tc .tip{font-size:14px;color:var(--mute);margin:6px 0 10px}
+.sets{display:grid;gap:8px}
+.set{display:grid;grid-template-columns:28px minmax(0,1fr) 18px minmax(0,1fr) 52px;gap:8px;align-items:center}
+.set .n{font-family:"Barlow Condensed",sans-serif;font-size:20px;color:var(--mute);text-align:center}
+.set .x{text-align:center;color:var(--mute)}
+.fld{position:relative}
+.fld input{width:100%;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 34px 0 12px;font-size:18px;font-weight:600}
+.fld input:focus{border-color:var(--acc);outline:0}
+.fld span{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--mute);pointer-events:none}
+.ck{width:52px;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:22px;font-weight:700;color:var(--mute)}
+.ck.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.set.on input{border-color:var(--okbg);background:var(--okbg)}
+.eff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.opt{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600;padding:6px 8px;font-size:15px}
+.opt.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.tools button{background:none;border:0;color:var(--acc-ink);font-weight:600;font-size:15px;min-height:44px;padding:0 8px}
+.tools button:first-child{padding-left:0}
+/* setup */
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pick button{min-height:56px;text-align:left;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:10px 12px}
+.pick.five button,.pick.three button{text-align:center}
+.pick button b{display:block;font-weight:600}
+.pick button small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.pick button.on{border-color:var(--acc);background:var(--soft)}
+label.f{display:block;font-weight:600;margin:20px 0 8px}
+.inp{width:100%;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+textarea.inp{height:110px;padding:10px 12px}
+select.inp{appearance:auto}
+/* stats */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.kpi .num{font-size:40px;color:#fff}
+.kpi .num em{font-style:normal;color:var(--acc)}
+.kpi div:last-child{font-size:14px;color:#b5b8be}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--acc)}
+.bar i.cur{background:var(--ink)}
+.bar span:last-child{text-align:right;color:var(--mute)}
+svg{display:block;width:100%}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+details summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;min-height:44px;align-items:center}
+details summary::-webkit-details-marker{display:none}
+details table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+details td{padding:4px 0;vertical-align:top}
+details td:last-child{text-align:right;color:var(--mute)}
+/* nav, rest, sheet */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{background:none;border:0;min-height:60px;font-weight:600;font-size:15px;color:var(--mute);position:relative}
+nav button.on{color:var(--ink)}
+nav button.on::after{content:"";position:absolute;left:30%;right:30%;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--acc)}
+#rest{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:6;background:var(--band);color:#fff;border-radius:18px;padding:10px 12px 10px 18px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:696px;margin:0 auto}
+#rest[hidden]{display:none}
+#rest .num{font-size:36px;min-width:84px}
+#rest .lbl{flex:1;font-size:14px;color:#c8cad0;line-height:1.3}
+#rest button{min-height:44px;border-radius:12px;border:1px solid #3a3d45;background:none;color:#fff;font-weight:600;padding:0 12px}
+#rest.end{background:var(--acc)}
+#rest.end button{border-color:#fff8}
+#sheet{position:fixed;inset:0;z-index:10;background:rgba(10,10,12,.55);display:flex;align-items:flex-end;justify-content:center}
+#sheet[hidden]{display:none}
+#sheet .pane{background:var(--bg);width:100%;max-width:720px;max-height:88%;overflow:auto;border-radius:22px 22px 0 0;padding:20px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.feel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+.feel button{min-height:64px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:700}
+.feel button small{display:block;font-family:Barlow,sans-serif;font-size:12px;font-weight:500;color:var(--mute)}
+.feel button.on{border-color:var(--acc);background:var(--soft)}
+.alt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;margin:8px 0;min-height:56px}
+.alt small{display:block;color:var(--mute)}
+.toast{background:var(--okbg);color:var(--ok);border-radius:12px;padding:10px 14px;font-weight:600;margin:12px 0}
+.warn{background:var(--soft);color:var(--acc-ink);border-radius:12px;padding:10px 14px;margin:12px 0}
+.how li{margin-bottom:8px}
+@media (prefers-reduced-motion:no-preference){.ck,.opt,.pick button{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<main id="main"><div class="band"><div class="in"><h1>Trainingsschema</h1><p class="mute">Even laden…</p></div></div></main>
+<div id="rest" hidden></div>
+<div id="sheet" hidden></div>
+<nav id="nav" aria-label="Navigatie">
+  <button id="nav-home" data-a="nav" data-v="home">Vandaag</button>
+  <button id="nav-stats" data-a="nav" data-v="stats">Voortgang</button>
+  <button id="nav-me" data-a="nav" data-v="me">Profiel</button>
+</nav>
+<script>
+{
+/* ---------- basis ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='trainingsschema.v1';
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return Number.isFinite(n)?n:null};
+const fmt=n=>n==null?'':(Math.round(n*10)/10).toString().replace('.',',');
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const roundTo=(w,inc)=>Math.max(0,Math.round(w/inc)*inc);
+const uid36=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---------- doelen ---------- */
+const GOALS={
+  spier:{n:'Spiermassa',d:'Spieren opbouwen',c:[6,10],i:[10,15],rc:120,ri:75,cardio:0},
+  kracht:{n:'Kracht',d:'Zwaarder leren tillen',c:[4,6],i:[8,12],rc:180,ri:90,cardio:0},
+  vet:{n:'Vetverlies',d:'Afvallen, spieren behouden',c:[8,12],i:[12,15],rc:75,ri:60,cardio:16},
+  fit:{n:'Fitter worden',d:'Conditie en algemene fitheid',c:[10,15],i:[12,15],rc:60,ri:45,cardio:14}
+};
+const LEVELS=[['Beginner','Minder dan 6 maanden'],['Gemiddeld','6 maanden tot 2 jaar'],['Gevorderd','Meer dan 2 jaar']];
+const CARDIO=[
+  'Loopband: stevig wandelen op 8–12 % helling, 5 à 6 km/u',
+  'Fiets: 30 s stevig, 60 s rustig, herhaal',
+  'Roeitoestel: rustig en gelijkmatig, 22–26 slagen per minuut',
+  'Crosstrainer: gelijkmatig tempo, je kan nog net praten'
+];
+
+/* ---------- oefeningen (toestellen, kabels en vrije gewichten in een gewone keten-gym) ---------- */
+const E=(id,n,p,eq,inc,c,lv,tip,u='kg')=>({id,n,p,eq,inc,c,lv,tip,u});
+const EXS=[
+  E('legpress','Leg press','squat','toestel',5,1,0,'Voeten schouderbreed midden op het platform. Zak tot je knieën ongeveer 90° maken; je onderrug blijft tegen de rugleuning.'),
+  E('gobletsquat','Goblet squat','squat','dumbbell',2,1,0,'Dumbbell rechtop tegen je borst, ellebogen tussen je knieën, borst omhoog.'),
+  E('smithsquat','Squat in de Smith machine','squat','smith',5,1,0,'Voeten iets vóór de stang. Zak tot je dijen horizontaal zijn, knieën volgen je tenen.'),
+  E('hacksquat','Hack squat','squat','toestel',5,1,1,'Rug plat tegen het kussen, zak diep en duw door je hele voet.'),
+  E('backsquat','Back squat met halter','squat','barbell',2.5,1,1,'In het rek, stang op je bovenrug. Span je buik aan vóór je zakt.'),
+  E('rdl','Roemeense deadlift (dumbbells)','hinge','dumbbell',2,1,0,'Heupen naar achter, dumbbells langs je benen, knieën licht gebogen. Je voelt de achterkant van je benen rekken.'),
+  E('hipthrust','Hip thrust (toestel of Smith)','hinge','toestel',5,1,0,'Bovenrug tegen de bank, duw door je hielen en knijp bovenaan je bilspieren samen.'),
+  E('backext','Rugstrekken op de 45°-bank','hinge','bw',0,1,0,'Heupen op het kussen, rol langzaam naar beneden en kom op tot je lichaam een rechte lijn is.','reps'),
+  E('deadlift','Deadlift met halter','hinge','barbell',5,1,2,'Stang boven het midden van je voet, rug neutraal, duw de vloer weg.'),
+  E('lunge','Lunges met dumbbells','lunge','dumbbell',2,1,0,'Grote stap, achterste knie zakt tot net boven de grond. Wissel af per been; het aantal is per been.'),
+  E('splitsquat','Bulgarian split squat','lunge','dumbbell',2,1,1,'Achterste voet op de bank, zak recht naar beneden. Het aantal is per been.'),
+  E('smithlunge','Reverse lunge in de Smith','lunge','smith',2.5,1,1,'Stap achteruit onder de stang, romp rechtop. Het aantal is per been.'),
+  E('legext','Leg extension','kneeext','toestel',2.5,0,0,'Draaipunt van het toestel ter hoogte van je knie. Bovenaan 1 tel vasthouden.'),
+  E('legcurl','Leg curl (zittend of liggend)','kneeflex','toestel',2.5,0,0,'Heupen blijven op het kussen; trek je hielen gecontroleerd naar je billen.'),
+  E('calfpress','Kuiten op de leg press','calf','toestel',5,0,0,'Alleen je voorvoeten op de rand van het platform, volledige beweging, onderaan kort pauzeren.'),
+  E('calfsmith','Calf raise in de Smith','calf','smith',5,0,0,'Voorvoeten op een step of plaat, helemaal omhoog en rustig zakken.'),
+  E('chestpress','Chest press','hpush','toestel',5,1,0,'Handvatten ter hoogte van je borst, schouderbladen naar achter en omlaag.'),
+  E('dbbench','Bankdrukken met dumbbells','hpush','dumbbell',2,1,0,'Dumbbells zakken tot naast je borst, ellebogen ongeveer 45° van je romp.'),
+  E('smithbench','Bankdrukken in de Smith','hpush','smith',2.5,1,1,'Stang zakt naar je onderste borst, voeten stevig op de grond.'),
+  E('bench','Bankdrukken met halter','hpush','barbell',2.5,1,1,'Schouderbladen samen, stang raakt je onderste borst. Train zwaar alleen met iemand die meekijkt.'),
+  E('pushup','Push-ups','hpush','bw',0,1,0,'Lichaam in een rechte lijn, borst bijna tot op de grond.','reps'),
+  E('inclinedb','Schuin bankdrukken met dumbbells','ipush','dumbbell',2,1,0,'Bank op 30°, dumbbells zakken tot naast je bovenste borst.'),
+  E('inclinemach','Incline chest press','ipush','toestel',5,1,0,'Stoel zo dat de handvatten ter hoogte van je bovenste borst staan.'),
+  E('inclinesmith','Schuin bankdrukken in de Smith','ipush','smith',2.5,1,1,'Bank op 30°, stang zakt naar je sleutelbeenderen.'),
+  E('shoulderpress','Shoulder press','vpush','toestel',5,1,0,'Rug tegen de leuning, druk recht omhoog zonder je onderrug hol te trekken.'),
+  E('dbshoulder','Schouderdrukken met dumbbells (zittend)','vpush','dumbbell',2,1,0,'Rugleuning bijna rechtop, dumbbells van oorhoogte naar boven.'),
+  E('ohp','Overhead press met halter','vpush','barbell',2.5,1,2,'Billen en buik aangespannen, stang dicht langs je gezicht omhoog.'),
+  E('latpull','Lat pulldown','vpull','kabel',5,1,0,'Iets breder dan schouderbreed, trek de stang naar je bovenste borst, borst omhoog.'),
+  E('latclose','Lat pulldown met smalle greep','vpull','kabel',5,1,0,'V-greep, trek naar je borstbeen en houd je schouders laag.'),
+  E('pullup','Optrekken','vpull','bw',0,1,2,'Volledig uithangen, kin boven de stang. Lukt het niet, neem dan de lat pulldown.','reps'),
+  E('seatedrow','Seated row','hpull','toestel',5,1,0,'Borst tegen het kussen, trek je ellebogen langs je lichaam naar achter.'),
+  E('cablerow','Cable row met V-greep','hpull','kabel',5,1,0,'Rug recht, trek de greep naar je buik en knijp je schouderbladen samen.'),
+  E('dbrow','Roeien met één dumbbell','hpull','dumbbell',2,1,0,'Knie en hand op de bank, trek de dumbbell naar je heup. Het aantal is per arm.'),
+  E('pecdeck','Pec deck (butterfly)','fly','toestel',5,0,0,'Ellebogen licht gebogen, breng de armen voor je samen en kom rustig terug.'),
+  E('cablefly','Cable fly','fly','kabel',2.5,0,0,'Katrollen op schouderhoogte, één stap naar voren, armen in een boog samen.'),
+  E('latraise','Lateral raise met dumbbells','lateral','dumbbell',1,0,0,'Licht gewicht, armen zijwaarts tot schouderhoogte, niet zwaaien.'),
+  E('cablelat','Lateral raise aan de kabel','lateral','kabel',2.5,0,0,'Kabel laag, trek met je verste arm zijwaarts tot schouderhoogte. Per arm.'),
+  E('reversefly','Reverse pec deck','rear','toestel',5,0,0,'Borst tegen het kussen, armen bijna gestrekt naar achter openen.'),
+  E('facepull','Face pull met touw','rear','kabel',2.5,0,0,'Kabel op ooghoogte, trek het touw naar je voorhoofd met je ellebogen hoog.'),
+  E('dbcurl','Biceps curl met dumbbells','biceps','dumbbell',1,0,0,'Ellebogen blijven naast je romp, rustig laten zakken.'),
+  E('cablecurl','Biceps curl aan de kabel','biceps','kabel',2.5,0,0,'Rechte stang laag aan de kabel, ellebogen stil.'),
+  E('hammer','Hammer curl','biceps','dumbbell',1,0,0,'Duimen omhoog, beurtelings of samen.'),
+  E('pushdown','Triceps pushdown','triceps','kabel',2.5,0,0,'Ellebogen tegen je zij, duw naar beneden tot je armen gestrekt zijn.'),
+  E('ohext','Triceps extension boven het hoofd (kabel)','triceps','kabel',2.5,0,0,'Met je rug naar de kabel, armen strekken boven je hoofd.'),
+  E('dipmach','Dip machine','triceps','toestel',5,0,0,'Zittend, duw de handvatten naar beneden tot je armen gestrekt zijn.'),
+  E('plank','Plank','core','bw',0,0,0,'Ellebogen onder je schouders, lichaam in een rechte lijn, buik en billen aangespannen.','sec'),
+  E('cablecrunch','Cable crunch','core','kabel',2.5,0,0,'Geknield, touw naast je hoofd, rol je romp naar beneden met je buikspieren.'),
+  E('kneeraise','Knieheffen hangend of in de stoel','core','bw',0,0,0,'Rug tegen het kussen, trek je knieën gecontroleerd op.','reps'),
+  E('abmach','Ab crunch machine','core','toestel',5,0,0,'Rustig naar voren krullen, niet met je armen trekken.')
+];
+const EX=Object.fromEntries(EXS.map(e=>[e.id,e]));
+const PREF=[['toestel','kabel','dumbbell','smith','bw','barbell'],['toestel','dumbbell','kabel','smith','barbell','bw'],['barbell','dumbbell','toestel','smith','kabel','bw']];
+const options=(p,lv)=>EXS.filter(e=>e.p===p&&e.lv<=lv).sort((a,b)=>PREF[lv].indexOf(a.eq)-PREF[lv].indexOf(b.eq));
+
+/* ---------- sjablonen: [patroon, variant, prioriteit] ---------- */
+const T={
+  FA:{n:'Full body A',s:[['squat',0,1],['hpush',0,1],['vpull',0,1],['hinge',0,2],['lateral',0,3],['triceps',0,4],['core',0,5],['calf',0,6]]},
+  FB:{n:'Full body B',s:[['squat',1,1],['vpush',0,1],['hpull',0,1],['kneeflex',0,2],['ipush',0,3],['biceps',0,4],['core',1,5],['rear',0,6]]},
+  FC:{n:'Full body C',s:[['lunge',0,1],['hpush',1,1],['vpull',1,1],['hinge',1,2],['rear',0,3],['kneeext',0,4],['calf',0,5],['biceps',1,6]]},
+  UA:{n:'Bovenlichaam A',s:[['hpush',0,1],['vpull',0,1],['vpush',0,2],['hpull',0,2],['lateral',0,3],['biceps',0,4],['triceps',0,4],['fly',0,5]]},
+  LA:{n:'Onderlichaam A',s:[['squat',0,1],['hinge',0,1],['kneeflex',0,2],['kneeext',0,3],['calf',0,4],['core',0,4],['lunge',0,5]]},
+  UB:{n:'Bovenlichaam B',s:[['ipush',0,1],['hpull',1,1],['vpull',1,2],['vpush',1,2],['rear',0,3],['biceps',1,4],['triceps',1,4],['lateral',1,5]]},
+  LB:{n:'Onderlichaam B',s:[['hinge',1,1],['squat',1,1],['lunge',0,2],['kneeflex',0,3],['calf',1,4],['core',1,4],['kneeext',0,5]]},
+  PU:{n:'Push',s:[['hpush',0,1],['vpush',0,1],['ipush',0,2],['lateral',0,3],['fly',0,3],['triceps',0,4],['triceps',1,5]]},
+  PL:{n:'Pull',s:[['vpull',0,1],['hpull',0,1],['hpull',1,2],['rear',0,3],['biceps',0,3],['biceps',1,4],['core',0,5]]},
+  LE:{n:'Benen',s:[['squat',0,1],['hinge',0,1],['lunge',0,2],['kneeflex',0,3],['kneeext',0,3],['calf',0,4],['core',1,5]]}
+};
+const SPLITS={2:['FA','FB'],3:['FA','FB','FC'],4:['UA','LA','UB','LB'],5:['UA','LA','PU','PL','LE'],6:['PU','PL','LE','PU2','PL2','LE2']};
+const tpl=id=>{if(id.endsWith('2')){const b=T[id.slice(0,2)];return{n:b.n+' B',s:b.s.map(([p,v,r])=>[p,v+1,r])}}const t=T[id];return SPLITS[6].includes(id+'2')&&S.profile?.days==6?{n:t.n+' A',s:t.s}:t};
+
+/* ---------- toestand ---------- */
+const blank=()=>({v:1,profile:null,ex:{},swap:{},prog:{next:0,count:0,meso:1,deload:0,vol:0,volAt:0},cardio:{min:0,k:0,skip:0},sessions:[],del:[],active:null,updatedAt:0});
+const norm=j=>{const b=blank();const o=Object.assign(b,j);o.prog=Object.assign(blank().prog,j.prog||{});o.cardio=Object.assign(blank().cardio,j.cardio||{});return o};
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v)return norm(j)}catch(e){}return null}
+let S=loadLocal()||blank();
+let view='home',ui={sheet:null,chartEx:null,last:null,confirm:null,form:null,msg:null};
+let db=null,uidv=null,synced=false,syncState='lokaal';
+
+function save(){S.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushSoon()}
+
+/* ---------- plan ---------- */
+const splitOf=()=>SPLITS[S.profile.days];
+const lastSession=()=>S.sessions[S.sessions.length-1];
+const daysSince=()=>{const l=lastSession();return l?(Date.now()-l.d)/864e5:0};
+function exCount(){const P=S.profile,g=GOALS[P.goal];let n={45:5,60:6,75:7,90:8}[P.minutes]||6;if(g.cardio&&P.minutes<=60)n--;if(P.level===0)n=Math.min(n,6);return n}
+function setsFor(e){const P=S.profile,v=S.prog.vol;let s=e.c?(P.level===2?4:3)+(P.goal==='kracht'?1:0):(P.level===0?2:3);s+=e.c?v:Math.min(v,0);return clamp(s,2,6)}
+function rangeFor(e){const P=S.profile,g=GOALS[P.goal];if(e.u==='sec')return[20,120];let r=e.c?g.c:g.i;if(P.level===0&&P.goal==='kracht'&&e.c)r=[6,8];if(e.u==='reps')r=[Math.max(r[0],6),Math.max(r[1],12)];return r}
+function plan(idx){
+  const P=S.profile,g=GOALS[P.goal],split=splitOf(),i=((idx%split.length)+split.length)%split.length,tid=split[i],t=tpl(tid);
+  const deload=S.prog.deload>0,comeback=!deload&&daysSince()>14;
+  const slots=t.s.map((s,k)=>({p:s[0],v:s[1],pr:s[2],k})).sort((a,b)=>a.pr-b.pr).slice(0,exCount()).sort((a,b)=>a.k-b.k);
+  const used=new Set(),items=[];
+  for(const sl of slots){
+    const key=tid+':'+sl.k;let id=S.swap[key];
+    if(!id||!EX[id]||used.has(id)){id=null;const o=options(sl.p,P.level);for(let j=0;j<o.length;j++){const c=o[(sl.v+j)%o.length].id;if(!used.has(c)){id=c;break}}}
+    if(!id)continue;used.add(id);
+    const e=EX[id],x=S.ex[id]||{},rng=rangeFor(e);
+    let sets=setsFor(e),w=e.u==='kg'?(x.w??null):null,t=e.u==='sec'?(x.t??30):clamp(x.t??rng[0],rng[0],rng[1]);
+    if(deload){sets=Math.max(2,Math.round(sets*.6));if(w)w=roundTo(w*.9,e.inc);if(e.u!=='sec')t=rng[0]}
+    else if(comeback&&w){w=roundTo(w*.9,e.inc)}
+    items.push({ex:id,key,rng,t,w,sets,rest:e.c?g.rc:g.ri});
+  }
+  const cardio=g.cardio?{min:(S.cardio.min||g.cardio)-(deload?4:0),txt:CARDIO[S.cardio.k%CARDIO.length]}:null;
+  return{tid,i,name:t.n,items,cardio,deload,comeback};
+}
+function minutes(p){let s=6;for(const it of p.items)s+=it.sets*(45+it.rest)/60;if(p.cardio)s+=p.cardio.min;return Math.round(s/5)*5}
+const repTxt=it=>{const e=EX[it.ex];if(e.u==='sec')return`${it.sets} × ${it.t} s`;return`${it.sets} × ${it.rng[0]}–${it.rng[1]}`+(e.u==='reps'?' herhalingen':'')};
+const wTxt=it=>{const e=EX[it.ex];if(e.u!=='kg')return e.u==='sec'?'eigen gewicht':'eigen gewicht';return it.w?fmt(it.w)+' kg':'kies gewicht'};
+
+/* ---------- training starten ---------- */
+function startTraining(){
+  const p=plan(S.prog.next);
+  S.active={id:uid36(),d:Date.now(),tid:p.tid,i:p.i,name:p.name,deload:p.deload,comeback:p.comeback,
+    items:p.items.map(it=>({...it,eff:null,s:Array.from({length:it.sets},()=>({w:it.w,r:null,ok:false}))})),
+    cardio:p.cardio?{...p.cardio,done:null}:null,restEnd:null,restFor:null};
+  save();view='train';render();window.scrollTo(0,0);
+}
+
+/* ---------- aanpassen na training ---------- */
+function mode(arr){const m=new Map();for(const v of arr)m.set(v,(m.get(v)||0)+1);let best=null,bc=-1;for(const[v,c]of m)if(c>bc||(c===bc&&v>best)){best=v;bc=c}return best}
+function progressItem(it){
+  const e=EX[it.ex],x=S.ex[it.ex]||(S.ex[it.ex]={}),done=it.s.filter(s=>s.ok&&s.r>0),[lo,hi]=it.rng,eff=it.eff||'goed';
+  if(!done.length)return{ex:it.ex,txt:'niet gedaan — volgende keer hetzelfde',kind:'same'};
+  const reps=done.map(s=>s.r);
+  if(e.u==='sec'){
+    const all=done.length>=it.s.length&&reps.every(r=>r>=it.t);
+    if(all&&eff!=='zwaar'){x.t=Math.min(120,it.t+(eff==='licht'?10:5));return{ex:it.ex,txt:`${x.t} s per set (+${x.t-it.t} s)`,kind:'up'}}
+    x.t=it.t;return{ex:it.ex,txt:`${x.t} s blijft het doel`,kind:'same'};
+  }
+  if(e.u==='reps'){
+    const min=Math.min(...reps),cap=hi+5;
+    if(done.length>=it.s.length&&min>=it.t&&eff!=='zwaar'){x.t=Math.min(cap,Math.max(it.t,min)+1);return{ex:it.ex,txt:x.t>=cap?`${x.t} herhalingen; maak het zwaarder of kies een zwaardere variant`:`mik op ${x.t} herhalingen per set`,kind:'up'}}
+    x.t=Math.max(lo,Math.min(it.t,min+1));return{ex:it.ex,txt:`mik op ${x.t} herhalingen per set`,kind:'same'};
+  }
+  const W=mode(done.map(s=>s.w).filter(w=>w!=null&&w>=0));
+  if(W==null)return{ex:it.ex,txt:'geen gewicht ingevuld — vul het volgende keer in',kind:'same'};
+  const atW=done.filter(s=>s.w===W).map(s=>s.r),min=Math.min(...atW),tot=atW.reduce((a,b)=>a+b,0),avg=tot/atW.length;
+  const first=x.w==null;let r;
+  x.best=Math.max(x.best||0,Math.max(...done.map(s=>(s.w||0)*(1+s.r/30))));
+  if(atW.length>=it.s.length&&min>=hi&&eff!=='zwaar'){
+    const step=e.inc*(eff==='licht'&&min>=hi+3?2:1);x.w=roundTo(W+step,e.inc);x.t=lo;x.stall=0;x.miss=0;
+    r={ex:it.ex,txt:`${fmt(x.w)} kg (+${fmt(x.w-W)} kg)`,kind:'up'};
+  }else if(min>=lo){
+    x.stall=(x.lastW===W&&tot<=(x.lastTot||0))?(x.stall||0)+1:0;x.miss=0;x.w=W;x.t=clamp(Math.round(avg)+1,lo,hi);
+    r={ex:it.ex,txt:first?`startgewicht ${fmt(W)} kg — mik op ${x.t} herhalingen`:`${fmt(W)} kg, mik op ${x.t} herhalingen`,kind:'same'};
+    if(x.stall>=3){x.w=roundTo(W*.9,e.inc);x.t=clamp(lo+2,lo,hi);x.stall=0;r={ex:it.ex,txt:`plateau: terug naar ${fmt(x.w)} kg en opnieuw opbouwen. Een andere variant kan ook helpen.`,kind:'down'}}
+  }else{
+    x.miss=(x.miss||0)+1;x.stall=0;
+    if(x.miss>=2||(eff==='zwaar'&&min<lo-1)){x.w=roundTo(W*.9,e.inc)||W;x.miss=0;x.t=lo;r={ex:it.ex,txt:`te zwaar: ${fmt(x.w)} kg (−${fmt(W-x.w)} kg)`,kind:'down'}}
+    else{x.w=W;x.t=lo;r={ex:it.ex,txt:`${fmt(W)} kg opnieuw — haal minstens ${lo} herhalingen`,kind:'same'}}
+  }
+  x.lastW=W;x.lastTot=tot;return r;
+}
+function finishTraining(feel,note){
+  const A=S.active,P=S.profile,g=GOALS[P.goal],changes=[],global=[];
+  if(A.deload){for(const it of A.items){const x=S.ex[it.ex]||(S.ex[it.ex]={});const d=it.s.filter(s=>s.ok&&s.r>0);if(d.length&&EX[it.ex].u==='kg'&&x.w==null)x.w=mode(d.map(s=>s.w).filter(w=>w!=null))}}
+  else for(const it of A.items){const r=progressItem(it);changes.push(r);S.ex[it.ex].msg=r.txt;S.ex[it.ex].kind=r.kind}
+  if(A.cardio){
+    const c=A.cardio,done=c.done!=null&&c.done>0;
+    if(!A.deload){
+      if(done&&c.done>=c.min&&feel>=3){S.cardio.min=Math.min(30,c.min+2);S.cardio.skip=0;global.push(S.cardio.min>=30?'Cardio staat op 30 minuten: verhoog vanaf nu de helling of het tempo.':`Cardio volgende keer ${S.cardio.min} minuten.`)}
+      else if(!done){S.cardio.skip=(S.cardio.skip||0)+1;S.cardio.min=c.min;if(S.cardio.skip>=2){S.cardio.min=Math.max(10,c.min-4);S.cardio.skip=0;global.push(`Cardio twee keer overgeslagen: we zakken naar ${S.cardio.min} minuten.`)}}
+      else S.cardio.min=c.min;
+    }
+    S.cardio.k++;
+  }
+  const rec={id:A.id,d:A.d,end:Date.now(),tid:A.tid,name:A.name,deload:A.deload,feel,note:note||'',
+    items:A.items.map(it=>({ex:it.ex,eff:it.eff,s:it.s.filter(s=>s.ok).map(s=>[s.w,s.r])})),
+    cardio:A.cardio?{min:A.cardio.min,done:A.cardio.done}:null,
+    up:changes.filter(c=>c.kind==='up').length,n:changes.length,changes};
+  rec.vol=Math.round(rec.items.reduce((a,it)=>a+it.s.reduce((b,[w,r])=>b+(w||0)*(r||0),0),0));
+  S.sessions.push(rec);
+  /* volume en herstel */
+  const pr=S.prog;pr.next=A.i+1;
+  if(A.deload){pr.deload--;if(pr.deload<=0){pr.deload=0;pr.count=0;pr.meso++;global.push(`Herstelweek klaar. Blok ${pr.meso} begint: gewichten gaan terug naar je normale niveau.`)}}
+  else{
+    pr.count++;
+    const real=S.sessions.filter(s=>!s.deload),last3=real.slice(-3),last4=real.slice(-4),since=real.length-(pr.volAt||0);
+    const low=last3.filter(s=>s.feel<=2).length,cap=[0,1,2][P.level];
+    if(last3.length===3&&low===3){pr.deload=P.days;global.push('Drie zware trainingen op rij. De komende week is een herstelweek: minder sets en iets lichter.')}
+    else if(low>=2&&pr.vol>-1&&since>=2){pr.vol--;pr.volAt=real.length;global.push('Je herstelt minder goed. Volgende trainingen: 1 set minder per oefening.')}
+    else if(last4.length===4&&last4.every(s=>s.feel>=4)&&last4.reduce((a,s)=>a+s.up,0)>=last4.reduce((a,s)=>a+s.n,0)*.4&&pr.vol<cap&&since>=4){pr.vol++;pr.volAt=real.length;global.push('Je herstelt goed en gaat vooruit. Volgende trainingen: 1 set extra op de basisoefeningen.')}
+    else if(pr.count>=5*P.days){pr.deload=P.days;global.push('Vijf weken stevig getraind. Volgende week is een geplande herstelweek.')}
+  }
+  rec.global=global;
+  S.active=null;save();pushSession(rec);
+  ui.last=rec.id;view='done';render();window.scrollTo(0,0);
+}
+
+/* ---------- rendering ---------- */
+const main=$('#main');
+function setNav(){const v=view==='train'||view==='done'?'home':view;for(const b of document.querySelectorAll('nav button'))b.classList.toggle('on',b.dataset.v===v);$('#nav').hidden=view==='setup'}
+function render(){
+  if(!S.profile&&view!=='setup')view='setup';
+  if(S.active&&view==='home')view='train';
+  const y=window.scrollY;
+  main.innerHTML=({setup:vSetup,home:vHome,train:vTrain,done:vDone,stats:vStats,me:vMe}[view]||vHome)();
+  setNav();renderSheet();renderRest();
+  if(view==='stats')drawChart();
+  if(view==='train')window.scrollTo(0,y);
+}
+
+function vSetup(){
+  const f=ui.form||(ui.form={goal:'spier',level:0,days:3,minutes:60,bw:''});
+  return`<div class="band"><div class="in"><div class="kick">Welkom</div><h1>Jouw schema, op maat</h1><p class="mute" style="margin-top:12px">Vertel kort wat je wil bereiken. Na elke training past het schema gewichten, herhalingen en volume aan op wat je echt gehaald hebt.</p></div></div>
+  <div class="sec"><div class="in">${formFields(f)}
+  <p class="small mute" style="margin-top:18px">Je gegevens blijven op dit toestel${db?' en in je eigen, privé opslag bij Claude':''}. Niemand anders ziet ze.</p>
+  <button class="btn wide" data-a="setup-save" id="setup-save" style="margin-top:8px">Maak mijn schema</button>
+  <button class="link" data-a="sheet" data-v="import">Ik heb een back-up om terug te zetten</button>
+  ${synced===false&&db?'<p class="small mute">Je opgeslagen gegevens worden nog opgehaald…</p>':''}
+  </div></div>`;
+}
+function formFields(f){
+  const gb=Object.entries(GOALS).map(([k,g])=>`<button data-a="f" data-k="goal" data-v="${k}" class="${f.goal===k?'on':''}"><b>${g.n}</b><small>${g.d}</small></button>`).join('');
+  const lb=LEVELS.map(([n,d],i)=>`<button data-a="f" data-k="level" data-v="${i}" class="${f.level===i?'on':''}"><b>${n}</b><small>${d}</small></button>`).join('');
+  const db_=[2,3,4,5,6].map(d=>`<button data-a="f" data-k="days" data-v="${d}" class="${f.days===d?'on':''}"><b>${d}</b></button>`).join('');
+  const mb=[45,60,75,90].map(m=>`<button data-a="f" data-k="minutes" data-v="${m}" class="${f.minutes===m?'on':''}"><b>${m} min</b></button>`).join('');
+  const splitName={2:'2 × full body',3:'3 × full body (A, B, C)',4:'Boven- en onderlichaam, elk 2 ×',5:'Boven, onder, push, pull, benen',6:'Push, pull, benen, elk 2 ×'}[f.days];
+  return`<label class="f">Je doel</label><div class="pick">${gb}</div>
+  <label class="f">Ervaring met krachttraining</label><div class="pick three">${lb}</div>
+  <label class="f">Trainingen per week</label><div class="pick five">${db_}</div><p class="small mute" style="margin:6px 0 0">${splitName}</p>
+  <label class="f">Tijd per training</label><div class="pick" style="grid-template-columns:repeat(4,minmax(0,1fr))">${mb}</div>
+  <label class="f" for="bw">Lichaamsgewicht in kg <span class="mute" style="font-weight:400">(niet verplicht)</span></label>
+  <input class="inp" id="bw" inputmode="decimal" autocomplete="off" value="${esc(f.bw)}" data-f="bw" placeholder="bv. 78">`;
+}
+
+function vHome(){
+  const P=S.profile,p=plan(S.prog.next),split=splitOf(),g=GOALS[P.goal];
+  const wk=Math.floor(S.prog.count/P.days)+1,last=lastSession();
+  const items=p.items.map(it=>{const e=EX[it.ex],x=S.ex[it.ex]||{};
+    const note=x.msg?`<span class="note"><span class="${x.kind==='up'?'up':x.kind==='down'?'down':''}">${x.kind==='up'?'Omhoog: ':x.kind==='down'?'Aangepast: ':'Vorige keer: '}</span>${esc(x.msg)}</span>`:(e.u==='kg'&&!it.w?`<span class="note">Eerste keer: kies een gewicht waarmee je ${it.rng[1]} herhalingen haalt en er nog 2 à 3 in reserve hebt.</span>`:'');
+    return`<li class="ex"><div><b>${esc(e.n)}</b><div class="small mute">${repTxt(it)}</div></div><div class="w">${wTxt(it)}</div>${note}</li>`}).join('');
+  const other=split.map((id,i)=>`<option value="${i}" ${i===p.i?'selected':''}>${esc(tpl(id).n)}</option>`).join('');
+  return`<div class="band"><div class="in">
+    <div class="kick">Training ${S.sessions.length+1} · ${p.deload?'herstelweek':`week ${Math.min(wk,5)} van blok ${S.prog.meso}`}</div>
+    <h1>${esc(p.name)}</h1>
+    <div class="chips"><span class="chip">± ${minutes(p)} min</span><span class="chip">${p.items.length} oefeningen</span><span class="chip">${g.n}</span>${p.deload?'<span class="chip hot">Herstelweek</span>':''}${p.comeback?'<span class="chip hot">Rustige herstart</span>':''}</div>
+    <button class="btn wide" data-a="start" id="start" style="margin-top:20px">Start training</button>
+  </div></div>
+  <div class="sec"><div class="in">
+    ${p.deload?'<div class="warn">Herstelweek: minder sets en ongeveer 10 % lichter. Zo herstellen je spieren en gewrichten, en ga je daarna sterker verder.</div>':''}
+    ${p.comeback?'<div class="warn">Je trainde meer dan 2 weken niet. Vandaag starten we 10 % lichter; daarna bouwt het schema vanzelf weer op.</div>':''}
+    <h2>Vandaag</h2>
+    <p class="small mute">Opwarmen: 5 minuten fiets of crosstrainer, daarna 2 lichte sets bij de eerste oefening (± 50 % en 75 % van je werkgewicht).</p>
+    <ul class="list card" style="padding-top:2px;padding-bottom:2px">${items}</ul>
+    ${p.cardio?`<div class="card"><b>Cardio na je krachttraining · ${p.cardio.min} min</b><div class="small mute">${esc(p.cardio.txt)}</div></div>`:''}
+    <label class="f" for="pick-tpl">Liever een andere training vandaag?</label>
+    <select class="inp" id="pick-tpl" data-a="pick-tpl">${other}</select>
+    ${last?`<h2>Vorige training</h2><div class="card"><div class="row" style="justify-content:space-between"><b>${esc(last.name)}</b><span class="small mute">${dateTxt(last.d)}</span></div>${(last.global||[]).map(t=>`<p class="small" style="margin:8px 0 0">${esc(t)}</p>`).join('')}<p class="small mute" style="margin:8px 0 0">${last.up} van ${last.n} oefeningen gingen omhoog.</p></div>`:''}
+  </div></div>`;
+}
+
+function vTrain(){
+  const A=S.active;if(!A){view='home';return vHome()}
+  const doneSets=A.items.reduce((a,it)=>a+it.s.filter(s=>s.ok).length,0),all=A.items.reduce((a,it)=>a+it.s.length,0);
+  const cards=A.items.map((it,i)=>{const e=EX[it.ex],unit=e.u==='kg'?'kg':'',ru=e.u==='sec'?'s':'×';
+    const fin=it.s.every(s=>s.ok);
+    const rows=it.s.map((s,j)=>`<div class="set ${s.ok?'on':''}"><span class="n">${j+1}</span>
+      ${e.u==='kg'?`<div class="fld"><input id="w-${i}-${j}" inputmode="decimal" autocomplete="off" aria-label="Gewicht set ${j+1}" data-f="w" data-i="${i}" data-j="${j}" value="${fmt(s.w)}" placeholder="kg"><span>kg</span></div><span class="x">×</span>`:`<div class="small mute" style="grid-column:span 2">${e.u==='sec'?'houd vol':'herhalingen'}</div>`}
+      <div class="fld"><input id="r-${i}-${j}" inputmode="numeric" autocomplete="off" aria-label="${e.u==='sec'?'Seconden':'Herhalingen'} set ${j+1}" data-f="r" data-i="${i}" data-j="${j}" value="${s.r??''}" placeholder="${e.u==='sec'?it.t:it.t}"><span>${ru}</span></div>
+      <button class="ck ${s.ok?'on':''}" data-a="ok" data-i="${i}" data-j="${j}" aria-label="Set ${j+1} klaar">✓</button></div>`).join('');
+    const eff=['licht','goed','zwaar'].map(k=>`<button class="opt ${it.eff===k?'on':''}" data-a="eff" data-i="${i}" data-v="${k}">${{licht:'Licht',goed:'Goed',zwaar:'Zwaar'}[k]}<br><small class="mute" style="font-weight:400">${{licht:'4+ over',goed:'1–3 over',zwaar:'niets over'}[k]}</small></button>`).join('');
+    return`<section class="tc ${fin?'done':''}" id="ex-${i}"><header><div><h3>${esc(e.n)}</h3><div class="small mute">${repTxt(it)}${e.u==='kg'?' · '+wTxt(it):''} · rust ${Math.round(it.rest/15)/4} min</div></div></header>
+      <p class="tip">${esc(e.tip)}</p><div class="sets">${rows}</div>
+      <p class="small mute" style="margin:12px 0 0">Hoeveel herhalingen had je nog in reserve?</p><div class="eff">${eff}</div>
+      <div class="tools"><button data-a="sheet" data-v="swap" data-i="${i}">Andere oefening</button><button data-a="addset" data-i="${i}">+ set</button>${it.s.length>1?`<button data-a="delset" data-i="${i}">− set</button>`:''}</div></section>`}).join('');
+  const c=A.cardio;
+  return`<div class="band"><div class="in"><div class="kick">${A.deload?'Herstelweek · ':''}Bezig sinds ${new Date(A.d).toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})}</div><h1>${esc(A.name)}</h1>
+    <div class="chips"><span class="chip">${doneSets} van ${all} sets</span>${A.comeback?'<span class="chip hot">10 % lichter</span>':''}</div></div></div>
+  <div class="sec"><div class="in">
+    <p class="small mute" style="margin-top:14px">Vul na elke set je herhalingen in en tik op ✓. Het gewicht staat al klaar; pas het aan als je iets anders nam.</p>
+    ${cards}
+    ${c?`<section class="tc"><h3>Cardio · ${c.min} min</h3><p class="tip">${esc(c.txt)}</p><div class="row"><div class="fld" style="flex:1"><input id="cardio-min" inputmode="numeric" data-f="cardio" value="${c.done??''}" placeholder="${c.min}" aria-label="Minuten cardio gedaan"><span>min</span></div><button class="btn ghost" data-a="cardio-full">${c.min} min gedaan</button></div></section>`:''}
+    <button class="btn wide" data-a="sheet" data-v="finish" style="margin-top:12px">Training afronden</button>
+    <button class="link" data-a="sheet" data-v="cancel">Training stoppen zonder op te slaan</button>
+  </div></div>`;
+}
+
+function vDone(){
+  const r=S.sessions.find(s=>s.id===ui.last)||lastSession();if(!r){view='home';return vHome()}
+  const mins=Math.round((r.end-r.d)/6e4),sets=r.items.reduce((a,it)=>a+it.s.length,0);
+  const ch=(r.changes||[]).map(c=>`<li class="ex"><div><b>${esc(EX[c.ex]?.n||c.ex)}</b></div><div></div><span class="note"><span class="${c.kind==='up'?'up':c.kind==='down'?'down':''}">${c.kind==='up'?'Omhoog':c.kind==='down'?'Aangepast':'Zelfde gewicht'}</span> · ${esc(c.txt)}</span></li>`).join('');
+  return`<div class="band"><div class="in"><div class="kick">Opgeslagen</div><h1>Goed gedaan</h1>
+    <div class="kpis"><div class="kpi"><div class="num">${mins}</div><div>minuten</div></div><div class="kpi"><div class="num">${sets}</div><div>sets</div></div><div class="kpi"><div class="num">${r.vol>=1000?fmt(r.vol/1000)+'<em>t</em>':r.vol}</div><div>${r.vol>=1000?'ton':'kg'} verzet</div></div></div></div></div>
+  <div class="sec"><div class="in">
+    ${(r.global||[]).map(t=>`<div class="warn">${esc(t)}</div>`).join('')}
+    ${r.deload?'<p style="margin-top:18px">Herstelweek: gewichten blijven staan. Na deze week bouwt het schema weer op.</p>':`<h2>Zo past je schema zich aan</h2><ul class="list card" style="padding-top:2px;padding-bottom:2px">${ch}</ul>`}
+    <button class="btn wide" data-a="nav" data-v="home" style="margin-top:12px">Naar volgende training</button>
+  </div></div>`;
+}
+
+function weekStart(t){const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()}
+function dateTxt(t){return new Date(t).toLocaleDateString('nl-BE',{weekday:'short',day:'numeric',month:'short'})}
+function vStats(){
+  if(!S.profile)return vSetup();
+  const ss=S.sessions,now=Date.now(),ws=weekStart(now),thisWeek=ss.filter(s=>s.d>=ws).length;
+  let streak=0;for(let k=0;k<104;k++){const a=ws-k*7*864e5,b=a+7*864e5;if(ss.some(s=>s.d>=a&&s.d<b))streak++;else if(k>0)break}
+  const weeks=[];for(let k=7;k>=0;k--){const a=ws-k*7*864e5,b=a+7*864e5;weeks.push({a,v:ss.filter(s=>s.d>=a&&s.d<b).reduce((x,s)=>x+(s.vol||0),0),n:ss.filter(s=>s.d>=a&&s.d<b).length})}
+  const mx=Math.max(1,...weeks.map(w=>w.v));
+  const bars=weeks.map((w,k)=>`<div class="bar"><span>${new Date(w.a).toLocaleDateString('nl-BE',{day:'numeric',month:'short'})}</span><i class="${k===7?'cur':''}" style="width:${Math.max(w.v?3:0,w.v/mx*100)}%"></i><span>${w.v?fmt(w.v/1000)+' t':'—'}</span></div>`).join('');
+  const exIds=[...new Set(ss.flatMap(s=>s.items.filter(it=>it.s.length&&EX[it.ex]).map(it=>it.ex)))];
+  if(!ui.chartEx||!exIds.includes(ui.chartEx))ui.chartEx=exIds.find(id=>EX[id].c&&EX[id].u==='kg')||exIds[0]||null;
+  const opts=exIds.map(id=>`<option value="${id}" ${id===ui.chartEx?'selected':''}>${esc(EX[id].n)}</option>`).join('');
+  const hist=ss.slice().reverse().slice(0,40).map(s=>`<details><summary><span><b>${esc(s.name)}</b>${s.deload?' <span class="tag">herstel</span>':''}<br><span class="small mute">${dateTxt(s.d)} · ${Math.round(((s.end||s.d)-s.d)/6e4)} min · gevoel ${s.feel}/5</span></span><span class="small mute">${s.vol?fmt(s.vol/1000)+' t':''}</span></summary>
+    <table>${s.items.filter(it=>it.s.length).map(it=>`<tr><td>${esc(EX[it.ex]?.n||it.ex)}</td><td>${it.s.map(([w,r])=>(w?fmt(w)+'×':'')+r).join(', ')}</td></tr>`).join('')}${s.cardio?`<tr><td>Cardio</td><td>${s.cardio.done||0} min</td></tr>`:''}</table>
+    ${s.note?`<p class="small" style="margin-top:8px">${esc(s.note)}</p>`:''}<button class="link" data-a="sheet" data-v="delsession" data-id="${esc(s.id)}">Verwijderen</button></details>`).join('');
+  return`<div class="band"><div class="in"><div class="kick">Voortgang</div><h1>${ss.length?`${ss.length} training${ss.length===1?'':'en'}`:'Nog geen trainingen'}</h1>
+    <div class="kpis"><div class="kpi"><div class="num">${thisWeek}<em>/${S.profile.days}</em></div><div>deze week</div></div><div class="kpi"><div class="num">${streak}</div><div>weken op rij</div></div><div class="kpi"><div class="num">${S.prog.meso}</div><div>trainingsblok</div></div></div></div></div>
+  <div class="sec"><div class="in">
+    ${ss.length?`<h2>Kracht per oefening</h2><select class="inp" id="chart-ex" data-a="chart-ex">${opts}</select>
+    <div class="card"><svg id="chart" height="220" role="img" aria-label="Verloop van de geschatte maximale kracht"></svg><p class="small mute" style="margin:6px 0 0" id="chart-note"></p></div>
+    <h2>Volume per week</h2><div class="card bars">${bars}</div>
+    <h2>Geschiedenis</h2><div>${hist}</div>`:'<p style="margin-top:20px">Na je eerste training zie je hier je gewichten, je volume per week en je hele geschiedenis.</p>'}
+  </div></div>`;
+}
+function drawChart(){
+  const svg=$('#chart');if(!svg||!ui.chartEx)return;
+  const e=EX[ui.chartEx],pts=S.sessions.map(s=>{const it=s.items.find(x=>x.ex===ui.chartEx&&x.s.length);if(!it)return null;
+    const v=e.u==='kg'?Math.max(...it.s.map(([w,r])=>(w||0)*(1+r/30))):Math.max(...it.s.map(([,r])=>r));return{d:s.d,v,top:e.u==='kg'?it.s.reduce((a,[w,r])=>w>a[0]||(w===a[0]&&r>a[1])?[w,r]:a,[0,0]):null}}).filter(Boolean);
+  const W=svg.clientWidth||320,H=220,pl=40,pr=14,pt=16,pb=28,note=$('#chart-note');
+  if(!pts.length){svg.innerHTML='';return}
+  const lo=Math.min(...pts.map(p=>p.v)),hi=Math.max(...pts.map(p=>p.v)),pad=Math.max(1,(hi-lo)*.15),y0=Math.max(0,lo-pad),y1=hi+pad;
+  const X=i=>pts.length===1?(pl+W-pr)/2:pl+i*(W-pl-pr)/(pts.length-1),Y=v=>pt+(1-(v-y0)/(y1-y0))*(H-pt-pb);
+  const ticks=[y0,(y0+y1)/2,y1].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${Math.round(v)}</text>`).join('');
+  const path=pts.map((p,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join('');
+  const dots=pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="${i===pts.length-1?5:3.5}" fill="${i===pts.length-1?'var(--acc)':'var(--ink)'}"/>`).join('');
+  const f=pts[0],l=pts[pts.length-1];
+  const lbl=`<text x="${pl}" y="${H-8}" font-size="12" fill="var(--mute)">${esc(dateTxt(f.d))}</text>${pts.length>1?`<text x="${W-pr}" y="${H-8}" font-size="12" text-anchor="end" fill="var(--mute)">${esc(dateTxt(l.d))}</text>`:''}`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=ticks+`<path d="${path}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`+dots+lbl;
+  const diff=l.v-f.v;
+  note.textContent=e.u==='kg'?`Geschat 1-herhalingsmaximum (uit gewicht × herhalingen). Laatste beste set: ${fmt(l.top[0])} kg × ${l.top[1]}.${pts.length>1?` Sinds je begon: ${diff>=0?'+':''}${fmt(diff)} kg.`:''}`:`Meeste ${e.u==='sec'?'seconden':'herhalingen'} in één set.`;
+}
+const chartRO=new ResizeObserver(()=>{if(view==='stats')drawChart()});chartRO.observe(main);
+
+function vMe(){
+  if(!S.profile)return vSetup();
+  if(!ui.form)ui.form={...S.profile,bw:S.profile.bw??''};
+  const f=ui.form,P=S.profile,changed=['goal','level','days','minutes'].some(k=>f[k]!==P[k])||String(f.bw??'')!==String(P.bw??'');
+  return`<div class="band"><div class="in"><div class="kick">Profiel</div><h1>${GOALS[P.goal].n}, ${P.days} × per week</h1>
+    <p class="mute" style="margin-top:10px">${LEVELS[P.level][0]} · ${P.minutes} minuten · blok ${S.prog.meso}, ${S.prog.deload?'herstelweek':`training ${S.prog.count+1} van ${5*P.days}`} · volume ${S.prog.vol>0?'+'+S.prog.vol:S.prog.vol} set${Math.abs(S.prog.vol)===1?'':'s'}</p></div></div>
+  <div class="sec"><div class="in">
+    ${ui.msg?`<div class="toast">${esc(ui.msg)}</div>`:''}
+    ${formFields(f)}
+    <button class="btn wide" data-a="me-save" id="me-save" style="margin-top:16px" ${changed?'':'disabled'}>Schema bijwerken</button>
+    <p class="small mute" style="margin-top:8px">Je gewichten per oefening blijven bewaard als je je doel of aantal dagen verandert.</p>
+
+    <h2>Zo past het schema zich aan</h2>
+    <ul class="how small">
+      <li><b>Haal je bij alle sets de bovenkant van je bereik</b> (bv. 3 × 12 bij 8–12) en was het niet zwaar? Dan gaat het gewicht omhoog met de kleinste stap. Bij "licht" en ruim boven het bereik: een dubbele stap.</li>
+      <li><b>Zit je binnen het bereik?</b> Zelfde gewicht, en je mikt op één herhaling meer.</li>
+      <li><b>Haal je de onderkant niet</b> twee keer na elkaar, of was het duidelijk te zwaar? Dan gaat het gewicht 10 % omlaag.</li>
+      <li><b>Drie trainingen geen vooruitgang</b> op een oefening: 10 % terug en opnieuw opbouwen. Een andere variant kiezen kan ook.</li>
+      <li><b>Voel je je na trainingen vaak slecht</b> (1 of 2 op 5)? Dan valt er een set per oefening weg. Drie keer op rij: meteen een herstelweek.</li>
+      <li><b>Voel je je goed en ga je vooruit?</b> Dan komt er een set bij op de basisoefeningen, tot een grens die past bij je niveau.</li>
+      <li><b>Elke 5 weken</b> volgt een herstelweek met minder sets en 10 % minder gewicht. Meer dan 2 weken niet getraind: je herstart 10 % lichter.</li>
+      <li><b>Bij vetverlies en conditie</b> komt er cardio na je krachttraining, die elke goede training 2 minuten langer wordt, tot 30 minuten.</li>
+    </ul>
+
+    <h2>Je gegevens</h2>
+    <p class="small">${db&&synced?'Bewaard op dit toestel en in je eigen, privé opslag bij Claude. Ook op een ander toestel waar je met hetzelfde account inlogt, zie je ze.':db?'Bewaard op dit toestel. Synchroniseren met je Claude-account loopt nog…':'Bewaard op dit toestel, in deze browser. Maak af en toe een back-up: wis je de browsergegevens, dan ben je je historiek kwijt.'}${syncState==='fout'?' <span class="down">Synchroniseren lukte de laatste keer niet.</span>':''}</p>
+    <div class="row"><button class="btn ghost" data-a="backup">Back-up kopiëren</button><button class="btn ghost" data-a="download">Back-up als bestand</button><button class="btn ghost" data-a="sheet" data-v="import">Back-up terugzetten</button></div>
+    <button class="link" data-a="sheet" data-v="reset" style="margin-top:12px">Alles wissen en opnieuw beginnen</button>
+    <p class="small mute" style="margin-top:20px">Dit schema is algemene trainingsinformatie, geen medisch advies. Voel je pijn (niet gewoon spierbranden), stop dan die oefening.</p>
+  </div></div>`;
+}
+
+/* ---------- sheets ---------- */
+const sheet=$('#sheet');
+function renderSheet(){
+  const s=ui.sheet;if(!s){sheet.hidden=true;sheet.innerHTML='';return}
+  let h='';
+  if(s.t==='swap'){const it=S.active.items[s.i],cur=EX[it.ex],used=new Set(S.active.items.map(x=>x.ex));
+    const alts=EXS.filter(e=>e.p===cur.p&&e.id!==cur.id&&!used.has(e.id)&&e.lv<=S.profile.level+1);
+    h=`<h3>In plaats van ${esc(cur.n)}</h3><p class="small mute">Toestel bezet of niet aanwezig? Kies een oefening voor dezelfde spieren.</p>
+    <label class="row small" style="min-height:44px"><input type="checkbox" id="swap-keep" ${s.keep!==false?'checked':''} data-a="swap-keep" style="width:22px;height:22px"> Ook bij volgende trainingen gebruiken</label>
+    ${alts.map(e=>`<button class="alt" data-a="swap" data-id="${e.id}"><b>${esc(e.n)}</b><small>${S.ex[e.id]?.w?'laatst '+fmt(S.ex[e.id].w)+' kg':e.u==='kg'?'nog geen gewicht':'eigen gewicht'}${e.lv>S.profile.level?' · voor gevorderden':''}</small></button>`).join('')||'<p>Geen alternatief beschikbaar.</p>'}
+    <button class="btn ghost wide" data-a="close" style="margin-top:8px">Annuleren</button>`}
+  if(s.t==='finish'){const A=S.active,open=A.items.filter(it=>!it.s.some(x=>x.ok)).length,noEff=A.items.filter(it=>it.s.some(x=>x.ok)&&!it.eff).length;
+    h=`<h3>Hoe voelde je je deze training?</h3><p class="small mute">Dit stuurt hoeveel sets je volgende keer krijgt.</p>
+    <div class="feel">${[['1','uitgeput'],['2','zwaar'],['3','oké'],['4','goed'],['5','top']].map(([n,l])=>`<button data-a="feel" data-v="${n}" class="${s.feel==n?'on':''}">${n}<small>${l}</small></button>`).join('')}</div>
+    ${open?`<div class="warn">${open} oefening${open===1?'':'en'} zonder afgevinkte sets. Die blijven volgende keer gewoon staan.</div>`:''}
+    ${noEff?`<p class="small mute">Bij ${noEff} oefening${noEff===1?'':'en'} koos je niet hoe zwaar het was; we rekenen dan met "goed".</p>`:''}
+    <label class="f" for="note">Notitie <span class="mute" style="font-weight:400">(niet verplicht)</span></label><textarea class="inp" id="note" data-f="note" placeholder="bv. slecht geslapen, schouder voelde stijf">${esc(s.note||'')}</textarea>
+    <button class="btn wide" data-a="finish" style="margin-top:14px" ${s.feel?'':'disabled'}>Opslaan en schema aanpassen</button>
+    <button class="btn ghost wide" data-a="close" style="margin-top:8px">Verder trainen</button>`}
+  if(s.t==='cancel')h=`<h3>Training stoppen?</h3><p>Wat je vandaag invulde, wordt niet bewaard en je schema blijft zoals het was.</p><button class="btn wide" data-a="cancel">Ja, stoppen</button><button class="btn ghost wide" data-a="close" style="margin-top:8px">Verder trainen</button>`;
+  if(s.t==='reset')h=`<h3>Alles wissen?</h3><p>Je profiel, gewichten en volledige geschiedenis verdwijnen${db?' — ook uit je opslag bij Claude':''}. Maak eerst een back-up als je twijfelt.</p><button class="btn wide" data-a="reset">Ja, alles wissen</button><button class="btn ghost wide" data-a="close" style="margin-top:8px">Annuleren</button>`;
+  if(s.t==='delsession')h=`<h3>Deze training verwijderen?</h3><p>Ze verdwijnt uit je geschiedenis en grafieken. Je huidige gewichten blijven zoals ze zijn.</p><button class="btn wide" data-a="delsession" data-id="${esc(s.id)}">Verwijderen</button><button class="btn ghost wide" data-a="close" style="margin-top:8px">Annuleren</button>`;
+  if(s.t==='import')h=`<h3>Back-up terugzetten</h3><p class="small mute">Plak de tekst van een back-up, of kies het back-upbestand. Dit vervangt wat nu op dit toestel staat.</p>
+    <textarea class="inp" id="imp" data-f="imp" placeholder='{"v":1,…}'>${esc(s.txt||'')}</textarea>
+    <input type="file" id="imp-file" accept=".json,application/json,text/plain" data-a="imp-file" style="margin:10px 0;min-height:44px">
+    ${s.err?`<div class="warn">${esc(s.err)}</div>`:''}
+    <button class="btn wide" data-a="import">Terugzetten</button><button class="btn ghost wide" data-a="close" style="margin-top:8px">Annuleren</button>`;
+  if(s.t==='copy')h=`<h3>Back-up</h3><p class="small">${esc(s.msg)}</p><textarea class="inp" id="copy-out" readonly style="height:160px">${esc(s.txt)}</textarea><button class="btn ghost wide" data-a="close" style="margin-top:8px">Sluiten</button>`;
+  sheet.innerHTML=`<div class="pane" role="dialog" aria-modal="true">${h}</div>`;sheet.hidden=false;
+}
+
+/* ---------- rusttimer ---------- */
+const rest=$('#rest');let restTick=null,beeped=false;
+function renderRest(){
+  const A=S.active;
+  if(view!=='train'||!A||!A.restEnd){rest.hidden=true;clearInterval(restTick);restTick=null;return}
+  rest.hidden=false;
+  const draw=()=>{const left=Math.round((A.restEnd-Date.now())/1000),end=left<=0;
+    rest.classList.toggle('end',end);
+    rest.innerHTML=`<div class="num">${end?'Go':`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`}</div><div class="lbl">${end?'Tijd voor je volgende set':'Rust'}<br>${esc(A.restFor||'')}</div>${end?'':'<button data-a="rest-add">+30 s</button>'}<button data-a="rest-stop">${end?'Sluiten':'Klaar'}</button>`;
+    if(end&&!beeped){beeped=true;buzz()}
+    if(left<-90){A.restEnd=null;renderRest()}};
+  draw();clearInterval(restTick);restTick=setInterval(draw,500);
+}
+function buzz(){try{navigator.vibrate?.([200,100,200])}catch(e){}try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=buzz.c||(buzz.c=new C());const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.001,c.currentTime);g.gain.exponentialRampToValueAtTime(.3,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.5);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.5)}catch(e){}}
+function unlockAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(C&&!buzz.c)buzz.c=new C();buzz.c?.resume?.()}catch(e){}}
+
+/* ---------- back-up ---------- */
+const backupText=()=>JSON.stringify({...S,active:null},null,0);
+function applyImport(txt){
+  let j;try{j=JSON.parse(txt)}catch(e){return'Dit is geen geldige back-up (de tekst kon niet gelezen worden).'}
+  if(!j||j.v!==1||!Array.isArray(j.sessions))return'Dit lijkt geen back-up van dit schema.';
+  const keepDel=S.sessions.map(s=>s.id).filter(id=>!j.sessions.some(s=>s.id===id));
+  S=norm(j);S.del=[...new Set([...(S.del||[]),...keepDel])];S.active=null;save();
+  if(db&&synced)Promise.all([...S.sessions.map(s=>sesCol().doc(s.id).set(s).catch(()=>{})),...keepDel.map(id=>sesCol().doc(id).delete().catch(()=>{}))]);
+  return null;
+}
+
+/* ---------- events ---------- */
+let saveT=null;const saveSoon=()=>{clearTimeout(saveT);saveT=setTimeout(save,400)};
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.type==='file'||b.type==='checkbox')return;
+  const a=b.dataset.a,i=+b.dataset.i,j=+b.dataset.j,A=S.active;
+  if(a==='nav'){view=b.dataset.v;ui.msg=null;if(view==='me')ui.form=null;render();window.scrollTo(0,0);return}
+  if(a==='f'){const f=ui.form,k=b.dataset.k;f[k]=k==='goal'?b.dataset.v:+b.dataset.v;render();return}
+  if(a==='setup-save'){const f=ui.form;S.profile={goal:f.goal,level:f.level,days:f.days,minutes:f.minutes,bw:num(f.bw)};S.prog.next=0;save();ui.form=null;view='home';render();window.scrollTo(0,0);return}
+  if(a==='me-save'){const f=ui.form,P=S.profile;const resplit=f.days!==P.days;S.profile={goal:f.goal,level:f.level,days:f.days,minutes:f.minutes,bw:num(f.bw)};if(resplit)S.prog.next=0;save();ui.form=null;ui.msg='Je schema is bijgewerkt. Je volgende training staat klaar bij Vandaag.';render();return}
+  if(a==='start'){unlockAudio();startTraining();return}
+  if(a==='ok'){unlockAudio();const it=A.items[i],s=it.s[j],e=EX[it.ex];
+    if(s.ok){s.ok=false;A.restEnd=null}else{
+      const wi=$(`#w-${i}-${j}`),ri=$(`#r-${i}-${j}`);
+      if(wi)s.w=num(wi.value);const r=num(ri?.value);s.r=r!=null?Math.round(r):it.t;s.ok=true;
+      for(let k=j+1;k<it.s.length;k++)if(!it.s[k].ok&&e.u==='kg')it.s[k].w=s.w;
+      const last=it.s.every(x=>x.ok);const nx=last?A.items[i+1]:it;
+      A.restEnd=Date.now()+it.rest*1000;A.restFor=nx?`Volgende: ${EX[nx.ex].n}`:'Laatste set gedaan';beeped=false;
+    }
+    save();render();return}
+  if(a==='eff'){A.items[i].eff=b.dataset.v;save();render();return}
+  if(a==='addset'){const it=A.items[i],l=it.s[it.s.length-1];it.s.push({w:l?.w??it.w,r:null,ok:false});save();render();return}
+  if(a==='delset'){const it=A.items[i];if(it.s.length>1)it.s.pop();save();render();return}
+  if(a==='cardio-full'){A.cardio.done=A.cardio.min;save();render();return}
+  if(a==='rest-add'){A.restEnd+=30000;save();renderRest();return}
+  if(a==='rest-stop'){A.restEnd=null;save();renderRest();return}
+  if(a==='sheet'){ui.sheet={t:b.dataset.v,i,id:b.dataset.id};renderSheet();return}
+  if(a==='close'){ui.sheet=null;renderSheet();return}
+  if(a==='swap'){const it=A.items[ui.sheet.i],id=b.dataset.id,e=EX[id],x=S.ex[id]||{},rng=rangeFor(e);
+    if(ui.sheet.keep!==false)S.swap[it.key]=id;
+    Object.assign(it,{ex:id,rng,t:e.u==='sec'?(x.t??30):clamp(x.t??rng[0],rng[0],rng[1]),w:e.u==='kg'?(x.w??null):null,eff:null});
+    it.s=it.s.map(()=>({w:it.w,r:null,ok:false}));ui.sheet=null;save();render();return}
+  if(a==='feel'){ui.sheet.feel=+b.dataset.v;renderSheet();return}
+  if(a==='finish'){const{feel,note}=ui.sheet;if(!feel)return;ui.sheet=null;finishTraining(feel,note);return}
+  if(a==='cancel'){S.active=null;ui.sheet=null;save();view='home';render();return}
+  if(a==='reset'){const ids=S.sessions.map(s=>s.id);S=blank();ui={sheet:null,chartEx:null,last:null,form:null,msg:null};save();
+    if(db&&synced){for(const id of ids)sesCol().doc(id).delete().catch(()=>{})}view='setup';render();return}
+  if(a==='delsession'){const id=b.dataset.id;S.sessions=S.sessions.filter(s=>s.id!==id);S.del=[...(S.del||[]),id];ui.sheet=null;save();if(db&&synced)sesCol().doc(id).delete().catch(()=>{});render();return}
+  if(a==='backup'){const txt=backupText();let msg='Gekopieerd. Plak het in een notitie of mail het naar jezelf.';try{await navigator.clipboard.writeText(txt)}catch(e){msg='Kopiëren lukte niet automatisch. Selecteer de tekst hieronder en kopieer ze zelf.'}ui.sheet={t:'copy',txt,msg};renderSheet();return}
+  if(a==='download'){const txt=backupText(),name=`trainingsschema-backup-${new Date().toLocaleDateString('sv-SE')}.json`;
+    try{const d=await window.claude?.use?.('downloads');if(d){await d.save({filename:name,data:txt});ui.msg='Back-up opgeslagen.';render();return}}catch(e){}
+    try{if(window.top===window){const u=URL.createObjectURL(new Blob([txt],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return}}catch(e){}
+    ui.sheet={t:'copy',txt,msg:'Een bestand opslaan kan hier niet. Kopieer deze tekst en bewaar ze in een notitie.'};renderSheet();return}
+  if(a==='import'){const err=applyImport($('#imp').value.trim());if(err){ui.sheet={...ui.sheet,txt:$('#imp').value,err};renderSheet();return}ui.sheet=null;ui.msg='Back-up teruggezet.';view=S.profile?'me':'setup';ui.form=null;render();return}
+});
+document.addEventListener('input',ev=>{
+  const t=ev.target,f=t.dataset.f;if(!f)return;
+  if(f==='bw'&&ui.form){ui.form.bw=t.value;if(view==='me'){const btn=$('#me-save');if(btn)btn.disabled=false}return}
+  if(f==='note'&&ui.sheet){ui.sheet.note=t.value;return}
+  if(f==='imp'&&ui.sheet){ui.sheet.txt=t.value;return}
+  const A=S.active;if(!A)return;
+  if(f==='cardio'){A.cardio.done=num(t.value);saveSoon();return}
+  const s=A.items[+t.dataset.i]?.s[+t.dataset.j];if(!s)return;
+  if(f==='w')s.w=num(t.value);if(f==='r'){const r=num(t.value);s.r=r==null?null:Math.round(r)}saveSoon();
+});
+document.addEventListener('change',ev=>{
+  const t=ev.target,a=t.dataset.a;
+  if(a==='pick-tpl'){S.prog.next=+t.value;save();render();return}
+  if(a==='chart-ex'){ui.chartEx=t.value;drawChart();return}
+  if(a==='swap-keep'){ui.sheet.keep=t.checked;return}
+  if(a==='imp-file'){const file=t.files?.[0];if(!file)return;file.text().then(txt=>{ui.sheet={...ui.sheet,txt,err:null};renderSheet()})}
+});
+sheet.addEventListener('click',ev=>{if(ev.target===sheet){ui.sheet=null;renderSheet()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='train')renderRest()});
+
+/* ---------- synchronisatie met Claude-opslag (alleen als de pagina bij Claude draait) ---------- */
+const stRef=()=>db.doc('data/users/'+uidv+'/state');
+const sesCol=()=>stRef().collection('sessions');
+let pushT=null,writing=false,again=false;
+function pushSoon(){if(!db||!synced)return;clearTimeout(pushT);pushT=setTimeout(writeState,1200)}
+async function writeState(){
+  if(writing){again=true;return}writing=true;
+  try{const{sessions,...rest}=S;await stRef().set(JSON.parse(JSON.stringify(rest)));syncState='ok'}catch(e){syncState='fout'}
+  writing=false;if(again){again=false;writeState()}
+}
+async function pushSession(s){if(!db||!synced)return;try{await sesCol().doc(s.id).set(JSON.parse(JSON.stringify(s)))}catch(e){syncState='fout'}}
+async function pull(){
+  let snap,qs;
+  try{[snap,qs]=await Promise.all([stRef().get(),sesCol().get()])}catch(e){syncState='fout';setTimeout(pull,20000);return}
+  if(snap.metadata?.fromCache||qs.metadata?.fromCache){setTimeout(pull,10000);return}
+  const R=snap.exists?JSON.parse(JSON.stringify(snap.data())):null;
+  const remote=qs.docs.filter(d=>d.exists).map(d=>JSON.parse(JSON.stringify(d.data())));
+  const del=new Set([...(S.del||[]),...((R&&R.del)||[])]);
+  const base=(R&&R.v&&(R.updatedAt||0)>(S.updatedAt||0))?norm(R):S;
+  const have=new Set(S.sessions.map(s=>s.id));
+  base.sessions=[...S.sessions,...remote.filter(s=>!have.has(s.id))].filter(s=>!del.has(s.id)).sort((a,b)=>a.d-b.d);
+  base.del=[...del];
+  const missing=base.sessions.filter(s=>!remote.some(r=>r.id===s.id));
+  S=base;synced=true;syncState='ok';
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  for(const s of missing)await pushSession(s);
+  for(const r of remote)if(del.has(r.id))sesCol().doc(r.id).delete().catch(()=>{});
+  if(!R||(R.updatedAt||0)<(S.updatedAt||0))await writeState();
+  if(view==='setup'&&S.profile)view='home';
+  if(!document.activeElement||document.activeElement===document.body)render();
+}
+async function initSync(){
+  try{if(typeof window.claude?.use!=='function')return;
+    const[d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!d||!u)return;
+    const id=await u.id();if(!id)return;db=d;uidv=id;if(view==='setup'||view==='me')render();await pull();
+  }catch(e){}
+}
+
+/* ---------- start ---------- */
+function boot(d){
+  if(d&&d.v&&(d.updatedAt||0)>(S.updatedAt||0))S=norm(d);
+  window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)));
+  view=S.profile?(S.active?'train':'home'):'setup';render();initSync();
+  if('serviceWorker'in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>
