@@ -35,7 +35,7 @@ browsergegevens of verander je van gsm, dan zet je hem terug via
 | `manifest.webmanifest` | Naam en icoon voor op het beginscherm |
 | `sw.js` | Bewaart de app zodat hij offline werkt |
 | `icon-192.png`, `icon-512.png` | App-icoon |
-| `img/<oefening>.jpg` | Standaardfoto per oefening (nog leeg; zet de naam ook in `IMGS` in `index.html`) |
+| `img/<oefening>.jpg` | Standaardfoto per oefening; voeg je er een toe, zet hem dan ook met maker en licentie in `IMGS` in `index.html` |
 
 Pas je `index.html` aan? Verhoog dan ook `C='schema-v1'` in `sw.js`
 (bv. naar `schema-v3`), zodat je gsm de nieuwe versie ophaalt.
@@ -52,3 +52,14 @@ Pas je `index.html` aan? Verhoog dan ook `C='schema-v1'` in `sw.js`
 - Bij afvallen: cardio na de oefeningen, die geleidelijk langer wordt.
 
 Dit is algemene trainingsinformatie, geen medisch advies.
+
+## Foto's
+
+Standaardfoto's komen van Wikimedia Commons, met vrije licentie, verkleind:
+
+- `img/legpress.jpg`: [Nenad Stojkovic](https://commons.wikimedia.org/wiki/File:Girl_playing_weights_with_legs_on_the_exercise_machine.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)
+- `img/chestpress.jpg`: [Tyler Read](https://commons.wikimedia.org/wiki/File:Girl_doing_chest_press_machine_exercise.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)
+- `img/latpull.jpg`: [Meidosensei](https://commons.wikimedia.org/wiki/File:Weight_training_in_School.png), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+
+Voor de andere oefeningen vond Commons geen bruikbare foto. Daar neem je in de
+app zelf een foto van het toestel in je club.

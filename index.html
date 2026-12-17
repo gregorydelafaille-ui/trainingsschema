@@ -167,6 +167,8 @@ nav button.on::after{content:"";position:absolute;left:30%;right:30%;top:0;heigh
 .warn{background:var(--soft);color:var(--acc-ink);border-radius:12px;padding:10px 14px;margin:12px 0}
 .rec{background:var(--okbg);color:var(--ok);border-radius:14px;padding:12px 14px;margin:12px 0;font-weight:600}
 .how li{margin-bottom:8px}
+.cred{font-size:13px;color:var(--mute);margin:-6px 0 8px}
+.cred a,.small a{color:inherit}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:no-preference){.ck,.opt,.pick button{transition:background .15s,border-color .15s}}
 </style>
@@ -244,8 +246,13 @@ const options=p=>EXS.filter(e=>e.p===p);
 const incOf=(e,w)=>e.eq==='dumbbell'?((w||0)>=10?2:1):e.inc;
 const roundW=(e,w)=>{const s=e.eq==='dumbbell'?1:(e.inc>=5?2.5:e.inc);return Math.max(0,Math.round(w/s)*s)};
 
-/* standaardfoto's die bij de app horen (map img/). Leeg tot er beelden zijn. */
-const IMGS=new Set([]);
+/* standaardfoto's die bij de app horen (map img/), met vrije licentie van Wikimedia Commons */
+const IMGS={
+  legpress:{a:'Nenad Stojkovic',l:'CC BY 2.0',lu:'https://creativecommons.org/licenses/by/2.0',u:'https://commons.wikimedia.org/wiki/File:Girl_playing_weights_with_legs_on_the_exercise_machine.jpg'},
+  chestpress:{a:'Tyler Read',l:'CC BY 2.0',lu:'https://creativecommons.org/licenses/by/2.0',u:'https://commons.wikimedia.org/wiki/File:Girl_doing_chest_press_machine_exercise.jpg'},
+  latpull:{a:'Meidosensei',l:'CC BY-SA 4.0',lu:'https://creativecommons.org/licenses/by-sa/4.0',u:'https://commons.wikimedia.org/wiki/File:Weight_training_in_School.png'}
+};
+const credit=id=>{const c=!photos.has(id)&&IMGS[id];return c?`<p class="cred">Foto: <a href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.a)}</a>, <a href="${esc(c.lu)}" target="_blank" rel="noopener">${esc(c.l)}</a>, verkleind</p>`:''};
 
 /* ---------- schema's: [patroon, variant, prioriteit] ---------- */
 const T={
@@ -286,7 +293,7 @@ async function shrink(file){
   try{const bm=await createImageBitmap(file),k=Math.min(1,1100/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
     c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.82))}catch(e){return file}
 }
-const imgSrc=id=>photos.get(id)||(IMGS.has(id)?`img/${id}.jpg`:null);
+const imgSrc=id=>photos.get(id)||(IMGS[id]?`img/${id}.jpg`:null);
 const thumb=(id,cls='thumb')=>{const s=imgSrc(id);return s?`<img class="${cls}" src="${esc(s)}" alt="" loading="lazy">`:`<div class="${cls} ph">${ZSHORT[EX[id].z]}</div>`};
 
 /* ---------- plan ---------- */
@@ -472,19 +479,19 @@ function vHome(){
 }
 
 function picBlock(i,id){const s=imgSrc(id);
-  return`<div class="pic">${s?`<img src="${esc(s)}" alt="${esc(EX[id].n)}" data-a="sheet" data-v="info" data-id="${id}"><button class="cam" data-a="photo" data-id="${id}">Andere foto</button>`:
+  return`<div class="pic">${s?`<img src="${esc(s)}" alt="${esc(EX[id].n)}" data-a="sheet" data-v="info" data-id="${id}"><button class="cam" data-a="photo" data-id="${id}">${photos.has(id)?'Andere foto':'Eigen foto'}</button>`:
     `<div class="ph"><b>${esc(EX[id].n)}</b><span>Nog geen foto van dit toestel.</span><button class="btn" data-a="photo" data-id="${id}">Foto nemen</button></div>`}</div>`}
 function vTrain(){
   const A=S.active;if(!A){view='home';return vHome()}
   const doneSets=A.items.reduce((a,it)=>a+it.s.filter(s=>s.ok).length,0),all=A.items.reduce((a,it)=>a+it.s.length,0);
   const cards=A.items.map((it,i)=>{const e=EX[it.ex],ru=e.u==='sec'?'sec':'×',fin=it.s.every(s=>s.ok);
     const rows=it.s.map((s,j)=>`<div class="set ${s.ok?'on':''}"><span class="n">${j+1}</span>
-      ${e.u==='kg'?`<div class="fld"><input id="w-${i}-${j}" inputmode="decimal" autocomplete="off" aria-label="Gewicht set ${j+1}" data-f="w" data-i="${i}" data-j="${j}" value="${fmt(s.w)}" placeholder="kg"><span>kg</span></div><span class="x">×</span>`:`<div class="small mute" style="grid-column:span 2">${e.u==='sec'?'volhouden':'herhalingen'}</div>`}
+      ${e.u==='kg'?`<div class="fld"><input id="w-${i}-${j}" inputmode="decimal" autocomplete="off" aria-label="Gewicht set ${j+1}" data-f="w" data-i="${i}" data-j="${j}" value="${fmt(s.w)}" placeholder="–"><span>kg</span></div><span class="x">×</span>`:`<div class="small mute" style="grid-column:span 2">${e.u==='sec'?'volhouden':'herhalingen'}</div>`}
       <div class="fld"><input id="r-${i}-${j}" inputmode="numeric" autocomplete="off" aria-label="${e.u==='sec'?'Seconden':'Herhalingen'} set ${j+1}" data-f="r" data-i="${i}" data-j="${j}" value="${s.r??''}" placeholder="${it.t}"><span>${ru}</span></div>
       <button class="ck ${s.ok?'on':''}" data-a="ok" data-i="${i}" data-j="${j}" aria-label="Set ${j+1} klaar">✓</button></div>`).join('');
     const eff=['licht','goed','zwaar'].map(k=>`<button class="opt ${it.eff===k?'on':''}" data-a="eff" data-i="${i}" data-v="${k}">${{licht:'Makkelijk',goed:'Goed',zwaar:'Te zwaar'}[k]}<br><small class="mute" style="font-weight:400">${{licht:'kon nog 4+',goed:'nog 1 à 3',zwaar:'niets meer'}[k]}</small></button>`).join('');
     return`<section class="tc ${fin?'done':''}" id="ex-${i}">${picBlock(i,it.ex)}
-      <span class="zone">${ZONES[e.z]}</span><h3>${esc(e.n)}</h3><div class="small mute">${repTxt(it)}${e.u==='kg'?' · '+(it.w?fmt(it.w)+' kg':'kies je gewicht'):''} · rust ${it.rest>=90?'1,5 min':it.rest+' s'}</div>
+      ${credit(it.ex)}<span class="zone">${ZONES[e.z]}</span><h3>${esc(e.n)}</h3><div class="small mute">${repTxt(it)}${e.u==='kg'?' · '+(it.w?fmt(it.w)+' kg':'kies je gewicht'):''} · rust ${it.rest>=90?'1,5 min':it.rest+' s'}</div>
       <div class="tip"><ol>${e.tip.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div><div class="sets">${rows}</div>
       <p class="small" style="margin:14px 0 0;font-weight:600">Hoe zwaar was het?</p><div class="eff">${eff}</div>
       <div class="tools"><button data-a="sheet" data-v="swap" data-i="${i}">Toestel bezet? Andere oefening</button><button data-a="addset" data-i="${i}">+ set</button>${it.s.length>1?`<button data-a="delset" data-i="${i}">− set</button>`:''}</div></section>`}).join('');
@@ -598,6 +605,9 @@ function vMe(){
     <p class="small">${db&&synced?'Bewaard op deze gsm en in je eigen privé opslag bij Claude.':'Bewaard op deze gsm, in deze browser. Maak af en toe een back-up: wis je de browsergegevens, dan ben je je historiek kwijt.'} Foto's blijven alleen op deze gsm en zitten niet in de back-up.${syncState==='fout'?' <span class="down">Synchroniseren lukte de laatste keer niet.</span>':''}</p>
     <div class="row"><button class="btn ghost" data-a="backup">Back-up kopiëren</button><button class="btn ghost" data-a="download">Back-up als bestand</button><button class="btn ghost" data-a="sheet" data-v="import">Back-up terugzetten</button></div>
     <button class="link" data-a="sheet" data-v="reset" style="margin-top:12px">Alles wissen en opnieuw beginnen</button>
+    <h2>Foto's</h2>
+    <p class="small">Bij oefeningen zonder eigen foto staan foto's met een vrije licentie van Wikimedia Commons:</p>
+    <ul class="small">${Object.entries(IMGS).map(([id,c])=>`<li>${esc(EX[id].n)}: <a href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.a)}</a>, <a href="${esc(c.lu)}" target="_blank" rel="noopener">${esc(c.l)}</a>, verkleind</li>`).join('')}</ul>
     <p class="small mute" style="margin-top:20px">Dit schema is algemene trainingsinformatie, geen medisch advies. Ben je zwanger, herstel je van een blessure of voel je pijn (niet gewoon spierbranden)? Stop dan met die oefening en overleg met een arts of kinesist.</p>
   </div></div>`;
 }
@@ -608,9 +618,9 @@ function renderSheet(){
   const s=ui.sheet;if(!s){sheet.hidden=true;sheet.innerHTML='';return}
   let h='';const close='<button class="btn ghost wide" data-a="close" style="margin-top:8px">Sluiten</button>';
   if(s.t==='info'){const e=EX[s.id],src=imgSrc(s.id);
-    h=`<span class="zone">${ZONES[e.z]}</span><h3>${esc(e.n)}</h3>${src?`<img class="big" src="${esc(src)}" alt="${esc(e.n)}">`:'<p class="small mute" style="margin-top:8px">Nog geen foto. Neem er een van het toestel in je club, dan herken je het de volgende keer meteen.</p>'}
+    h=`<span class="zone">${ZONES[e.z]}</span><h3>${esc(e.n)}</h3>${src?`<img class="big" src="${esc(src)}" alt="${esc(e.n)}">${credit(s.id)}`:'<p class="small mute" style="margin-top:8px">Nog geen foto. Neem er een van het toestel in je club, dan herken je het de volgende keer meteen.</p>'}
     <ol>${e.tip.map(t=>`<li style="margin-bottom:6px">${esc(t)}</li>`).join('')}</ol>
-    <div class="row"><button class="btn" data-a="photo" data-id="${s.id}">${src?'Andere foto':'Foto nemen'}</button>${photos.has(s.id)?`<button class="btn ghost" data-a="delphoto" data-id="${s.id}">Foto wissen</button>`:''}</div>${close}`}
+    <div class="row"><button class="btn" data-a="photo" data-id="${s.id}">${photos.has(s.id)?'Andere foto':src?'Eigen foto nemen':'Foto nemen'}</button>${photos.has(s.id)?`<button class="btn ghost" data-a="delphoto" data-id="${s.id}">Foto wissen</button>`:''}</div>${close}`}
   if(s.t==='swap'){const it=S.active.items[s.i],cur=EX[it.ex],used=new Set(S.active.items.map(x=>x.ex));
     const alts=EXS.filter(e=>e.p===cur.p&&e.id!==cur.id&&!used.has(e.id));
     h=`<h3>In plaats van ${esc(cur.n)}</h3><p class="small mute">Kies een oefening die dezelfde spieren traint.</p>
